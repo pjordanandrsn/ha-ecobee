@@ -59,6 +59,12 @@ HASS_HVAC_MODE_TO_ECOBEE = {
 
 # Thermostat ``equipmentStatus`` is a comma-separated list of running
 # components. We pick the most informative one for HVACAction.
+#
+# Matched as PREFIXES, not by equality: ecobee suffixes most of these with
+# a stage number — "compCool1", "compCool2", "auxHeat1", "heatPump2". An
+# equality test never matched a real payload, so every running system fell
+# through to the one unnumbered entry that did match, "fan", and a house
+# that was actively cooling reported HVACAction.FAN.
 EQUIPMENT_TO_HVAC_ACTION = [
     ("heatPump", HVACAction.HEATING),
     ("compHeat", HVACAction.HEATING),
@@ -227,7 +233,7 @@ class EcobeeThermostat(EcobeeBaseEntity, ClimateEntity):
             return HVACAction.OFF if self.hvac_mode == HVACMode.OFF else HVACAction.IDLE
         running = {item.strip() for item in equipment.split(",")}
         for keyword, action in EQUIPMENT_TO_HVAC_ACTION:
-            if keyword in running:
+            if any(item.startswith(keyword) for item in running):
                 return action
         # Some unknown equipment string but something is running.
         return HVACAction.IDLE
