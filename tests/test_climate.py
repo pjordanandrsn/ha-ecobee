@@ -86,6 +86,43 @@ def test_climate_hvac_action_cooling_when_compressor_running():
     assert c.hvac_action == HVACAction.COOLING
 
 
+def test_climate_hvac_action_cooling_with_staged_compressor():
+    """Real payloads carry a stage number: 'compCool1', never bare 'compCool'.
+
+    The unstaged fixture above is what let this bug survive — matching by
+    equality passed the test and failed on every real thermostat, falling
+    through to the one unnumbered keyword that did match, 'fan'.
+    """
+    coord = _coordinator_with([_thermostat(equipment="compCool1,fan")])
+    c = EcobeeThermostat(coord, "411111111111")
+    assert c.hvac_action == HVACAction.COOLING
+
+
+def test_climate_hvac_action_cooling_with_second_stage():
+    coord = _coordinator_with([_thermostat(equipment="compCool1,compCool2,fan")])
+    c = EcobeeThermostat(coord, "411111111111")
+    assert c.hvac_action == HVACAction.COOLING
+
+
+def test_climate_hvac_action_heating_with_staged_aux_heat():
+    coord = _coordinator_with([_thermostat(mode="heat", equipment="auxHeat1,fan")])
+    c = EcobeeThermostat(coord, "411111111111")
+    assert c.hvac_action == HVACAction.HEATING
+
+
+def test_climate_hvac_action_heating_with_staged_heat_pump():
+    coord = _coordinator_with([_thermostat(mode="heat", equipment="heatPump2,fan")])
+    c = EcobeeThermostat(coord, "411111111111")
+    assert c.hvac_action == HVACAction.HEATING
+
+
+def test_climate_hvac_action_fan_when_only_the_fan_runs():
+    """Prefix matching must not swallow the genuine fan-only case."""
+    coord = _coordinator_with([_thermostat(equipment="fan")])
+    c = EcobeeThermostat(coord, "411111111111")
+    assert c.hvac_action == HVACAction.FAN
+
+
 def test_climate_hvac_action_idle_when_nothing_running_in_active_mode():
     coord = _coordinator_with([_thermostat(mode="cool", equipment="")])
     c = EcobeeThermostat(coord, "411111111111")
