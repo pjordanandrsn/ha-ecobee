@@ -4,6 +4,18 @@ All notable changes to this project are documented here. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.5.1] - 2026-12-07
+
+### Fixed
+- Correct HVAC action reporting for staged ecobee equipment identifiers
+  (`compCool1`, `compCool2`, `auxHeat1`, `heatPump2`) rather than
+  incorrectly falling through to fan-only operation. Includes regression
+  tests for cooling, heating and fan-only operation. Thanks to
+  [@mattschwarz](https://github.com/mattschwarz) ([#1](https://github.com/pjordanandrsn/ha-ecobee/pull/1)).
+- Publish the previously untagged climate controls and vacation event
+  changes for HACS users. The climate entity now declares
+  `ClimateEntityFeature` flags instead of a raw integer.
+
 ## [0.5.0] - 2026-05-05
 
 ### Added
